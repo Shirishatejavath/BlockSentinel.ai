@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+backend/venv/
+__pycache__/
+*.pyc
+
+# Production
+frontend/dist/
+.vite/
+
+# Environment
+.env
+**/.env
+.env.development
+.env.production
+.env.local
+.env.*
+.env.*.local
+backend/.env
+frontend/.env
+contracts/.env
+!.env.example
+!**/.env.example
+
+# Contract deployment env
+# (kept above in Environment section)
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
