@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+import os
 import random
 import time
 from datetime import datetime
@@ -74,16 +75,20 @@ async def analyze_wallet_endpoint(request: WalletRequest):
     result_data = txs_analyze(request.wallet_address)
 
     on_chain: Optional[Dict[str, Any]] = None
-    try:
-        entry = rr_get_entry(request.wallet_address)
-        on_chain = rr_as_dict(entry)
+    if os.getenv("ALGOD_ADDRESS", "").strip() and os.getenv("RISK_REGISTRY_APP_ID", "").strip():
+        try:
+            entry = rr_get_entry(request.wallet_address)
+            on_chain = rr_as_dict(entry)
 
-        # If wallet is HIGH risk, register/update on-chain (best-effort)
-        if result_data.get("risk") == "HIGH":
-            tx_meta = rr_set_entry(request.wallet_address, int(result_data.get("score", 0)))
-            on_chain = {**on_chain, "write_tx": tx_meta}
-    except Exception as e:
-        on_chain = {"error": str(e)}
+            # Only write HIGH risk scores on-chain if CREATOR_MNEMONIC is configured
+            if result_data.get("risk") == "HIGH" and os.getenv("CREATOR_MNEMONIC", "").strip():
+                try:
+                    tx_meta = rr_set_entry(request.wallet_address, int(result_data.get("score", 0)))
+                    on_chain = {**on_chain, "write_tx": tx_meta}
+                except Exception as write_err:
+                    on_chain = {**on_chain, "write_error": str(write_err)}
+        except Exception as e:
+            on_chain = {"error": str(e)}
     
     result = {
         "score": result_data["score"],
