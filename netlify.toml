@@ -1,0 +1,12 @@
+# The deployable site is the Vite + React app in frontend/.
+# (backend/ is a separate Python API and contracts/ holds Algorand contracts; neither is built here.)
+[build]
+  base = "frontend"
+  # Install from the lockfile first so the build tools (tsc, vite) are always present,
+  # even when the build runs without a separate dependency-install step.
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 8 / rolldown require Node ^20.19 or >=22.12
+  NODE_VERSION = "22"
