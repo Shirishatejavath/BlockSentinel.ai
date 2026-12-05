@@ -98,6 +98,7 @@ async def analyze_wallet_endpoint(request: WalletRequest):
         "tx_count": result_data["tx_count"],
         "is_real_data": result_data["is_real_data"],
         "on_chain": on_chain,
+        "metadata": result_data.get("metadata"),
         "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     }
     
